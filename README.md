@@ -4,6 +4,16 @@ Manuscript Revision Review — Cross-check reviewer comments against replies and
 
 [中文使用指南](packages/harness/README.zh.md) · [English guide](packages/harness/README.md) · [Zhiyuan Vision tools](https://www.zhiyuanv.com/software.html?lang=en)
 
+## Try it in DeepSeek Harness
+
+Load the two DOCX files, comments and letter. Verify each quotation in the source and resolve missing evidence before export.
+
+[See the walkthrough](https://www.zhiyuanv.com/en/deepseek-harness-revisioncheck-plugin.html?utm_source=github_crosspromo&utm_medium=readme&utm_campaign=revisioncheck)
+
+导入两版 DOCX 和意见、回复材料。核对每条引句与原文，检查无法定位的证据后再导出。
+
+[操作教程](https://www.zhiyuanv.com/deepseek-harness-revisioncheck-plugin.html?utm_source=github_crosspromo&utm_medium=readme&utm_campaign=revisioncheck)
+
 ## Install
 
 ```bash
