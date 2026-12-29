@@ -91,4 +91,14 @@ Use `npx -y revisioncheck-mcp@0.1.2 mcp` for stdio. To register with one of Curs
 
 ![RevisionCheck 中文示例](assets/demo-revisioncheck-zh.gif)
 
+## DeepSeek Harness
+
+[如何逐条核对审稿回复与论文返修稿？](https://www.zhiyuanv.com/deepseek-harness-revisioncheck-plugin.html?utm_source=github_crosspromo&utm_medium=readme&utm_campaign=revisioncheck) · [科研论文返修](https://www.zhiyuanv.com/deepseek-harness-research-workflows.html?utm_source=github_crosspromo&utm_medium=readme&utm_campaign=revisioncheck)
+
+点击「体验示例」，找到意见 P1-1。 这条意见对应的文本未修改。先读原文上下文，再判断回复是否需要补充。
+
+[Does the revised manuscript match the reviewer response?](https://www.zhiyuanv.com/en/deepseek-harness-revisioncheck-plugin.html?utm_source=github_crosspromo&utm_medium=readme&utm_campaign=revisioncheck) · [Manuscript revision](https://www.zhiyuanv.com/en/deepseek-harness-research-workflows.html?utm_source=github_crosspromo&utm_medium=readme&utm_campaign=revisioncheck)
+
+Run the example and locate reviewer point P1-1. The corresponding text is unchanged. Read the surrounding passage before revising your response.
+
 [More local tools by Zhiyuan Vision](https://www.zhiyuanv.com/software.html?utm_source=github_crosspromo)
