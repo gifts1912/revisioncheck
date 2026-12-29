@@ -1,0 +1,80 @@
+{
+  "name": "revisioncheck",
+  "displayName": "Manuscript Revision Review · RevisionCheck",
+  "displayNameShort": "Revision · RevisionCheck",
+  "displayNameZh": "论文返修核查 · RevisionCheck",
+  "displayNameMiniZh": "返修核查",
+  "description": "Manuscript Revision Review — Cross-check reviewer comments against replies and manuscript edits. Verify quotes and flag unsupported claims. Local processing on your computer.",
+  "descriptionZh": "论文返修核查：逐条核对审稿意见、回复和两版稿件，验证原文引句并标出缺乏依据的回复。提交前由作者复核，本机处理。",
+  "capabilities": [
+    "Cross-check reviewer comments against replies and manuscript edits",
+    "Verify quotes and flag unsupported claims",
+    "Process files locally without uploading source data"
+  ],
+  "capabilitiesZh": [
+    "逐条核对审稿意见、回复和两版稿件",
+    "验证原文引句并标出缺乏依据的回复",
+    "提交前由作者复核，在本机处理"
+  ],
+  "keywords": [
+    "revisioncheck",
+    "论文返修核查",
+    "返修核查",
+    "Manuscript Revision Review",
+    "manuscript",
+    "revision",
+    "research",
+    "reviewer",
+    "evidence",
+    "docx",
+    "diff",
+    "paper",
+    "academic",
+    "citation",
+    "deepseek-harness",
+    "dsh-plugin",
+    "mcp-server",
+    "mcp",
+    "local-first",
+    "typescript",
+    "codex",
+    "claude-code",
+    "cursor"
+  ],
+  "coreTerms": [
+    "返修核查",
+    "Manuscript Revision Review",
+    "Revision",
+    "manuscript"
+  ],
+  "githubTopics": [
+    "manuscript",
+    "revision",
+    "research",
+    "reviewer",
+    "evidence",
+    "docx",
+    "diff",
+    "paper",
+    "academic",
+    "citation",
+    "deepseek-harness",
+    "dsh-plugin",
+    "mcp-server",
+    "mcp",
+    "local-first",
+    "typescript",
+    "codex",
+    "claude-code",
+    "cursor",
+    "revisioncheck"
+  ],
+  "author": {
+    "name": "Zhiyuan Vision",
+    "email": "contact@zhiyuanv.com",
+    "url": "https://zhiyuanv.com"
+  },
+  "homepage": "https://zhiyuanv.com/revisioncheck.html",
+  "repository": "https://github.com/gifts1912/revisioncheck",
+  "category": "development"
+}

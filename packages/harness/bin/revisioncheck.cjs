@@ -34077,7 +34077,7 @@ var import_node_path5 = require("node:path");
 // package.json
 var package_default = {
   name: "revisioncheck",
-  version: "0.1.0",
+  version: "0.1.1",
   private: true,
   type: "module",
   description: "\u8BBA\u6587\u8FD4\u4FEE\u6838\u67E5\uFF1A\u9010\u6761\u6838\u5BF9\u5BA1\u7A3F\u610F\u89C1\u3001\u56DE\u590D\u548C\u4E24\u7248\u7A3F\u4EF6\uFF0C\u9A8C\u8BC1\u539F\u6587\u5F15\u53E5\u5E76\u6807\u51FA\u7F3A\u4E4F\u4F9D\u636E\u7684\u56DE\u590D\u3002\u63D0\u4EA4\u524D\u7531\u4F5C\u8005\u590D\u6838\uFF0C\u672C\u673A\u5904\u7406\u3002",

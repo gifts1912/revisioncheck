@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.zhiyuanv/revisioncheck",
+  "title": "Manuscript Revision Review · RevisionCheck",
+  "description": "Manuscript Revision Review — Cross-check reviewer comments against replies and manuscript edits",
+  "version": "0.1.1",
+  "websiteUrl": "https://zhiyuanv.com/revisioncheck.html",
+  "repository": {
+    "url": "https://github.com/gifts1912/revisioncheck",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/gifts1912/revisioncheck/main/assets/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "256x256"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "revisioncheck-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}
