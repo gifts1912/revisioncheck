@@ -3,7 +3,7 @@
   "name": "com.zhiyuanv/revisioncheck",
   "title": "Manuscript Revision Review · RevisionCheck",
   "description": "Manuscript Revision Review — Cross-check reviewer comments against replies and manuscript edits",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "websiteUrl": "https://zhiyuanv.com/revisioncheck.html",
   "repository": {
     "url": "https://github.com/gifts1912/revisioncheck",
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "revisioncheck-mcp",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "transport": {
         "type": "stdio"
       },
