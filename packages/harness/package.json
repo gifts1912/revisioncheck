@@ -1,6 +1,6 @@
 {
   "name": "dsh-revisioncheck",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Manuscript Revision Review — Cross-check reviewer comments against replies and manuscript edits. Verify quotes and flag unsupported claims. Local processing on your computer.",
   "homepage": "https://zhiyuanv.com/revisioncheck.html",
   "repository": {
