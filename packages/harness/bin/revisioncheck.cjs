@@ -29422,11 +29422,14 @@ function promoViewWaitMs(rules, seenMs) {
   const delayMs = Math.max(PROMO_FLOORS.viewDelaySeconds, rules?.viewDelaySeconds ?? 0) * 1e3;
   return Math.max(0, Math.ceil(delayMs - Math.max(0, seenMs)));
 }
+function excludedInstallation(item, pick3) {
+  return item.audience?.excludeInstalled?.some((app) => pick3.state.used?.[app] !== void 0 || pick3.isInstalled(app)) ?? false;
+}
 function eligible(item, pick3) {
   const { rules, state, now } = pick3;
   if (item.app === pick3.self || pick3.isInstalled(item.app) || state.apps?.[item.app])
     return false;
-  if (item.audience?.excludeInstalled?.some((app) => pick3.isInstalled(app)))
+  if (excludedInstallation(item, pick3))
     return false;
   if (item.placements && !promoPlacementNames(pick3.placement).some((name) => item.placements.includes(name)))
     return false;
@@ -29512,7 +29515,7 @@ function pickPromoTools(pick3) {
   if (state.disabled)
     return [];
   const apps = /* @__PURE__ */ new Set();
-  return pick3.items.filter((item) => item.placements?.includes(PROMO_TOOLS_PLACEMENT) && item.app !== pick3.self && !pick3.isInstalled(item.app) && !state.apps?.[item.app] && !(item.startsAt && Date.parse(item.startsAt) > now) && !(item.endsAt && Date.parse(item.endsAt) <= now)).sort((a, b) => Number(b.app === "zhiyuanv") - Number(a.app === "zhiyuanv") || (b.priority ?? 0) - (a.priority ?? 0)).filter((item) => !apps.has(item.app) && apps.add(item.app)).slice(0, 5).map((item) => withVariant(item, void 0, PROMO_TOOLS_PLACEMENT));
+  return pick3.items.filter((item) => item.placements?.includes(PROMO_TOOLS_PLACEMENT) && item.app !== pick3.self && !pick3.isInstalled(item.app) && !state.apps?.[item.app] && !excludedInstallation(item, pick3) && !(item.startsAt && Date.parse(item.startsAt) > now) && !(item.endsAt && Date.parse(item.endsAt) <= now)).sort((a, b) => Number(b.app === "zhiyuanv") - Number(a.app === "zhiyuanv") || (b.priority ?? 0) - (a.priority ?? 0)).filter((item) => !apps.has(item.app) && apps.add(item.app)).slice(0, 5).map((item) => withVariant(item, void 0, PROMO_TOOLS_PLACEMENT));
 }
 function applyPromoEvent(state, id, event, form, now, app) {
   const seen = state.items[id] ?? { shows: 0 };
@@ -29573,6 +29576,7 @@ var GENERATED_PRODUCTS = [
   { id: "batchdoc", name: "BatchDoc", homeDir: ".batchdoc" },
   { id: "bidmatch", name: "BidMatch", homeDir: ".bidmatch" },
   { id: "briefcheck", name: "BriefCheck", homeDir: ".briefcheck" },
+  { id: "citefolio", name: "CiteFolio", homeDir: ".citefolio" },
   { id: "citeproof", name: "CiteProof", homeDir: ".citeproof" },
   { id: "claimdiff", name: "ClaimDiff", homeDir: ".claimdiff" },
   { id: "collectcheck", name: "CollectCheck", homeDir: ".collectcheck" },
@@ -29610,6 +29614,7 @@ var GENERATED_PRODUCTS = [
   { id: "planvas", name: "Planvas", homeDir: ".planvas" },
   { id: "playpeek", name: "PlayPeek", homeDir: ".playpeek" },
   { id: "postguard", name: "PostGuard", homeDir: ".postguard" },
+  { id: "promptwake", name: "PromptWake", homeDir: ".promptwake" },
   { id: "proofstage", name: "ProofStage", homeDir: ".proofstage" },
   { id: "redmast", name: "RedMast", homeDir: ".redmast" },
   { id: "researchmap", name: "ResearchMap", homeDir: ".researchmap" },
@@ -30497,12 +30502,28 @@ function createToolsMenu(product) {
     version: product.version,
     standaloneMenu: true
   });
-  return (locale, host) => kit.tools({
+  const load = (locale, host) => kit.tools({
     form: "inline",
     tier: "trial",
     locale,
-    host: process.env[product.envPrefix + "_HOST"] || notedMcpHost() || host || "browser",
+    host,
     origin: process.env[product.envPrefix + "_BILLING_ORIGIN"] || YUNFAN_BILLING_ORIGIN
+  });
+  return Object.assign(load, {
+    opened() {
+      kit.opened?.({
+        host: "deepseek-harness",
+        tier: "trial",
+        origin: process.env[product.envPrefix + "_BILLING_ORIGIN"] || YUNFAN_BILLING_ORIGIN
+      });
+    },
+    event(id, event) {
+      if (typeof id !== "string" || event !== "shown" && event !== "clicked")
+        return false;
+      kit.event(id, event, "inline");
+      return true;
+    },
+    flush: kit.flush
   });
 }
 function offlineDirectory(locale) {
@@ -30646,6 +30667,7 @@ function createPromoKit(config4) {
     const data = cached3 ?? (pending ? await Promise.race([pending, pause(FETCH_TIMEOUT_MS)]) : void 0);
     return data ? { ...plain, image: data, ...imageRatio && { imageRatio } } : plain;
   }
+  const eventsOff = () => feedOff() || process.env.YUNFAN_DISABLE_PROMO_EVENTS === "1";
   const feedOff = (from = host) => runsInClaude(from) || doNotTrack() || env2("DISABLE_TELEMETRY") === "1" || env2("DISABLE_PROMO_FEED") === "1";
   function query(request2) {
     const q = new URLSearchParams({ app: config4.app, locale: request2.locale, tier: request2.tier });
@@ -30710,7 +30732,7 @@ function createPromoKit(config4) {
     return queue;
   }
   function scheduleReport() {
-    if (reportTimer || !origin || feedOff())
+    if (reportTimer || !origin || eventsOff())
       return;
     reportTimer = setTimeout(() => {
       reportTimer = void 0;
@@ -30723,10 +30745,9 @@ function createPromoKit(config4) {
     clearTimeout(reportTimer);
     reportTimer = void 0;
     const pending = loadQueue();
-    if (!pending.length || !origin || feedOff())
+    if (!pending.length || !origin || eventsOff())
       return;
-    const batch = pending.splice(0, 50);
-    writeJson(queueFile(), pending);
+    const batch = pending.slice(0, 50);
     try {
       const response = await fetch(new URL("/billing/v1/promo/events", origin), {
         method: "POST",
@@ -30735,26 +30756,28 @@ function createPromoKit(config4) {
         body: JSON.stringify({ app: config4.app, host, tier, events: batch }),
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
       });
-      if (!response.ok && response.status >= 500)
-        throw new Error(String(response.status));
+      if (response.status === 408 || response.status === 429 || response.status >= 500)
+        return;
     } catch {
-      queue = [...batch, ...loadQueue()].slice(-MAX_QUEUE);
-      writeJson(queueFile(), queue);
       return;
     }
+    const sent = new Set(batch);
+    queue = loadQueue().filter((entry) => !sent.has(entry));
+    writeJson(queueFile(), queue);
     if (loadQueue().length)
       await flushOnce();
   }
   function flush() {
     const next = (flushing ?? Promise.resolve()).then(() => flushOnce());
-    flushing = next.finally(() => {
-      if (flushing === next)
+    const active = next.finally(() => {
+      if (flushing === active)
         flushing = void 0;
     });
-    return next;
+    flushing = active;
+    return active;
   }
   function report(item, event, form) {
-    if (runsInClaude(host))
+    if (eventsOff())
       return;
     const events = loadQueue();
     events.push({
@@ -30803,17 +30826,34 @@ function createPromoKit(config4) {
       downloads.set(url2, download(url2).finally(() => downloads.delete(url2)));
     }
   }
+  const withHost = (request2) => ({
+    ...request2,
+    host: request2.host?.trim() || env2("HOST")?.trim() || notedMcpHost() || "browser"
+  });
   const met = (request2) => {
     origin = request2.origin ?? origin;
-    host = request2.host ?? host;
+    host = request2.host;
     tier = request2.tier;
     if (loadQueue().length)
       scheduleReport();
   };
   return {
+    opened(request2) {
+      try {
+        if (!request2.origin || feedOff(request2.host) || process.env.YUNFAN_DISABLE_PROMO_EVENTS === "1")
+          return;
+        met(request2);
+        if (readPromoState(readJson2(stateFile())).referrals?.[config4.app])
+          readState();
+      } catch {
+      }
+    },
     async rules(request2) {
       try {
+        request2 = withHost(request2);
         met(request2);
+        if (!config4.standaloneMenu && !eventsOff())
+          readState();
         return (await current({ ...request2, completed: 0 }))?.rules ?? PROMO_RULES;
       } catch {
         return PROMO_RULES;
@@ -30821,15 +30861,20 @@ function createPromoKit(config4) {
     },
     async tools(request2) {
       try {
-        if (!config4.standaloneMenu)
-          met(request2);
+        request2 = withHost(request2);
+        met(request2);
         const state = config4.standaloneMenu ? readPromoState(readJson2(stateFile())) : readState();
         if (state.disabled)
           return [];
         const live = await current({ ...request2, completed: 0, placement: PROMO_TOOLS_PLACEMENT });
         if (config4.standaloneMenu) {
           const items2 = live?.items ?? offlineDirectory(request2.locale);
-          return pickPromoTools({ items: items2, state, self: config4.app, isInstalled, now: Date.now() }).map(withoutPicture);
+          const selected = pickPromoTools({ items: items2, state, self: config4.app, isInstalled, now: Date.now() }).map(withoutPicture);
+          picked.clear();
+          if (live && !eventsOff())
+            for (const item of selected)
+              picked.set(item.id, { item, form: request2.form });
+          return selected;
         }
         if (!live)
           return void 0;
@@ -30843,6 +30888,7 @@ function createPromoKit(config4) {
     },
     async next(request2) {
       try {
+        request2 = withHost(request2);
         met(request2);
         const state = readState();
         if (state.disabled)
@@ -30897,12 +30943,18 @@ function createPromoKit(config4) {
       }
     },
     event(id, event, form) {
+      const known = picked.get(id);
+      if (config4.standaloneMenu && (!known || eventsOff() || event !== "shown" && event !== "clicked"))
+        return;
+      if (event === "shown" && known?.item.placement === PROMO_TOOLS_PLACEMENT) {
+        report(known.item, event, form);
+        return;
+      }
       if (event === "shown")
         shownThisSession++;
-      const known = picked.get(id);
       const now = Date.now();
-      let state = applyPromoEvent(readState(), id, event, form, now, known?.item.app);
-      if (event === "clicked" && known) {
+      let state = config4.standaloneMenu ? readPromoState(readJson2(stateFile())) : applyPromoEvent(readState(), id, event, form, now, known?.item.app);
+      if (event === "clicked" && known && !eventsOff()) {
         const { item } = known;
         state = notePromoReferral(state, item.app, {
           campaign: item.id,
@@ -31731,7 +31783,7 @@ async function settlePendingToken(ctx, record3, version3) {
     return next;
   }).catch(() => record3);
 }
-function refresh(ctx) {
+function refresh(ctx, fetchCatalog = true) {
   if (ctx.connection)
     return ctx.connection;
   const version3 = ctx.generation;
@@ -31747,7 +31799,7 @@ function refresh(ctx) {
         ctx.pricing = void 0;
         update(ctx, false);
       }
-      const livePricing = await resolveLivePricing(origin, ctx.kit.config.id, Boolean(ctx.kit.config.pieces));
+      const livePricing = fetchCatalog ? await resolveLivePricing(origin, ctx.kit.config.id, Boolean(ctx.kit.config.pieces)) : void 0;
       if (version3 !== ctx.generation || ctx.disposed)
         return;
       if (livePricing)
@@ -32629,7 +32681,7 @@ function createLicenseKit(config4) {
           ctx.retryAfter = 0;
         }
         if (Date.now() - ctx.lastCheck >= interval && Date.now() >= ctx.retryAfter)
-          await refresh(ctx);
+          await refresh(ctx, options?.fetchCatalog !== false);
         followPiece(ctx);
         await parkUnpaidSession(ctx);
         await ctx.reviewCounting;
@@ -34648,7 +34700,7 @@ var import_node_path6 = require("node:path");
 // package.json
 var package_default = {
   name: "revisioncheck",
-  version: "0.1.4",
+  version: "0.1.5",
   private: true,
   type: "module",
   description: "\u8BBA\u6587\u8FD4\u4FEE\u6838\u67E5\uFF1A\u9010\u6761\u6838\u5BF9\u5BA1\u7A3F\u610F\u89C1\u3001\u56DE\u590D\u548C\u4E24\u7248\u7A3F\u4EF6\uFF0C\u9A8C\u8BC1\u539F\u6587\u5F15\u53E5\u5E76\u6807\u51FA\u7F3A\u4E4F\u4F9D\u636E\u7684\u56DE\u590D\u3002\u63D0\u4EA4\u524D\u7531\u4F5C\u8005\u590D\u6838\uFF0C\u672C\u673A\u5904\u7406\u3002",
@@ -52395,8 +52447,11 @@ async function startServer(options) {
     try {
       if (accountRoutes && await accountRoutes.handle(req, res)) return;
       const path2 = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
-      if (path2 === "/api/app" && req.method === "GET" && LOOPBACK_HOST2.test(req.headers.host ?? ""))
+      if (path2 === "/api/app" && req.method === "GET" && LOOPBACK_HOST2.test(req.headers.host ?? "")) {
+        if (options.runtime && req.headers["sec-fetch-site"] === "same-origin" && req.headers["sec-fetch-dest"] === "empty")
+          menu?.opened();
         return sendJson(res, 200, appInfo());
+      }
       if (path2.startsWith(prefix)) {
         if (req.headers["x-studio"] !== session) return sendJson(res, 403, { ok: false, error: { code: "INVALID_SESSION" } });
         const key = path2.slice(prefix.length);
@@ -52413,6 +52468,8 @@ async function startServer(options) {
         const body = await readJson(req);
         if (key === "tools-menu" && menu) {
           if (body?.locale !== "zh" && body?.locale !== "en") return sendJson(res, 400, { error: "invalid locale" });
+          if (body.event !== void 0)
+            return sendJson(res, menu.event(body.id, body.event) ? 200 : 400, {});
           const tools = await menu(body.locale, options.runtime ? "deepseek-harness" : void 0);
           return sendJson(res, 200, { tools });
         }
