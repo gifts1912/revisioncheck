@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "revisioncheck",
   "displayName": "Manuscript Revision Review · RevisionCheck",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Manuscript Revision Review — Cross-check reviewer comments against replies and manuscript edits. Verify quotes and flag unsupported claims. Local processing on your computer.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
