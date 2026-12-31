@@ -1,5 +1,7 @@
 # Manuscript Revision Review · RevisionCheck
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gifts1912-revisioncheck-c3d81d19/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gifts1912-revisioncheck-c3d81d19)
+
 Manuscript Revision Review — Cross-check reviewer comments against replies and manuscript edits. Verify quotes and flag unsupported claims. Local processing on your computer.
 
 [中文使用指南](packages/harness/README.zh.md) · [English guide](packages/harness/README.md) · [Zhiyuan Vision tools](https://www.zhiyuanv.com/software.html?lang=en)

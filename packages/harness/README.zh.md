@@ -1,5 +1,7 @@
 # RevisionCheck · 论文返修核查
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gifts1912-revisioncheck-c3d81d19/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gifts1912-revisioncheck-c3d81d19)
+
 论文返修核查：逐条核对审稿意见、回复和两版稿件，验证原文引句并标出缺乏依据的回复。提交前由作者复核，本机处理。
 
 打开「更多工具」时，插件会按需向智元视界请求并缓存工具清单。请求包含插件名、版本、语言、宿主、系统和展示配置，不含工作区路径、文件或对话内容。
